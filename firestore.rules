@@ -1,9 +1,35 @@
 rules_version = '2';
 
-// Stage one: the game does not use Firestore yet, so everything is locked.
-// Stage two (see PRD.md) will open specific paths, e.g. a leaderboard.
+// Shared leaderboard rules. See PRD.md section 4.
+// - Anyone can read scores (public leaderboard).
+// - Only a signed-in (anonymous) player can add a score, under their own uid.
+// - Only the allowed fields, with sane types and ranges. No personal data.
+// - Scores can never be edited or deleted from the client.
+// - Everything else is locked.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    match /scores/{scoreId} {
+      allow read: if true;
+
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'score', 'level', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'score', 'level', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 16
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 1000000
+        && request.resource.data.level is int
+        && request.resource.data.level >= 1
+        && request.resource.data.level <= 100
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
