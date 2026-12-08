@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Stage one: the game does not use Firestore yet, so everything is locked.
+// Stage two (see PRD.md) will open specific paths, e.g. a leaderboard.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
