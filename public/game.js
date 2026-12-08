@@ -23,10 +23,14 @@
   const levelEl = document.getElementById('level');
   const bestEl = document.getElementById('best');
   const overlay = document.getElementById('overlay');
-  const overlayTitle = document.getElementById('overlayTitle');
-  const overlayText = document.getElementById('overlayText');
-  const startBtn = document.getElementById('startBtn');
   const pauseBtn = document.getElementById('pauseBtn');
+  const nameInput = document.getElementById('nameInput');
+  const nickStatus = document.getElementById('nickStatus');
+  const winText = document.getElementById('winText');
+  const overText = document.getElementById('overText');
+  const saveStatus = document.getElementById('saveStatus');
+  const boardList = document.getElementById('boardList');
+  const boardStatus = document.getElementById('boardStatus');
 
   // ---------- State ----------
   let grid = [];          // grid[row][col] = color index | null
@@ -286,55 +290,132 @@
     }
   }
 
+  function showScreen(name) {
+    for (const el of overlay.querySelectorAll('.screen')) {
+      el.classList.toggle('active', el.id === `screen-${name}`);
+    }
+    overlay.classList.remove('hidden');
+  }
+
+  function hideOverlay() {
+    overlay.classList.add('hidden');
+  }
+
+  function cleanNickname(raw) {
+    return raw.replace(/\s+/g, ' ').trim().slice(0, 16);
+  }
+
   function startGame() {
+    const nick = cleanNickname(nameInput.value);
+    if (!nick) {
+      showScreen('menu');
+      nickStatus.textContent = 'יש להזין כינוי לפני שמתחילים.';
+      nameInput.focus();
+      return;
+    }
+    nameInput.value = nick;
+    localStorage.setItem('bubbles-nick', nick);
     level = 1;
     score = 0;
     updateScore();
     buildLevel();
     state = 'playing';
-    overlay.classList.add('hidden');
+    hideOverlay();
   }
 
   function nextLevel() {
     level++;
     buildLevel();
     state = 'playing';
-    overlay.classList.add('hidden');
+    hideOverlay();
   }
 
-  function showOverlay(title, text, btnText) {
-    overlayTitle.textContent = title;
-    overlayText.innerHTML = text;
-    startBtn.textContent = btnText;
-    overlay.classList.remove('hidden');
+  function goToMenu() {
+    state = 'menu';
+    shot = null;
+    buildLevel();
+    showScreen('menu');
   }
 
   function win() {
     state = 'won';
     score += 100 * level;
     updateScore();
-    showOverlay('ניצחת! 🎉', `ניקית את שלב ${level}.<br />ניקוד: ${score}`, 'לשלב הבא');
+    winText.innerHTML = `ניקית את שלב ${level}.<br />ניקוד: ${score}`;
+    showScreen('win');
   }
 
-  function gameOver() {
+  async function gameOver() {
     state = 'over';
-    showOverlay('המשחק נגמר', `הבועות הגיעו לקו.<br />ניקוד: ${score}`, 'שחק שוב');
+    overText.innerHTML = `הבועות הגיעו לקו.<br />ניקוד: ${score}`;
+    showScreen('over');
+    if (score <= 0) { saveStatus.textContent = ''; return; }
+    saveStatus.textContent = 'שומר ללוח המובילים...';
+    const lb = window.Leaderboard;
+    if (!lb) { saveStatus.textContent = 'לוח המובילים לא זמין כרגע.'; return; }
+    try {
+      await lb.submit({ name: localStorage.getItem('bubbles-nick') || 'שחקן', score, level });
+      saveStatus.textContent = 'התוצאה נשמרה בלוח המובילים ✔';
+    } catch (err) {
+      console.warn('Saving score failed:', err);
+      saveStatus.textContent = lb.available === false
+        ? 'לוח המובילים זמין רק בגרסה המפורסמת.'
+        : 'לא הצלחנו לשמור את התוצאה.';
+    }
+  }
+
+  async function showLeaderboard() {
+    showScreen('board');
+    boardList.innerHTML = '';
+    boardStatus.textContent = 'טוען...';
+    const lb = window.Leaderboard;
+    try {
+      if (!lb) throw new Error('Leaderboard module missing');
+      const rows = await lb.top(10);
+      for (const row of rows) {
+        const li = document.createElement('li');
+        const name = document.createElement('span');
+        name.className = 'name';
+        name.textContent = row.name;          // textContent: never inject HTML
+        const pts = document.createElement('span');
+        pts.className = 'pts';
+        pts.textContent = row.score;
+        li.append(name, pts);
+        boardList.append(li);
+      }
+      boardStatus.textContent = rows.length ? '' : 'עוד אין תוצאות. היו הראשונים!';
+    } catch (err) {
+      console.warn('Loading leaderboard failed:', err);
+      boardStatus.textContent = lb && lb.available === false
+        ? 'לוח המובילים זמין רק בגרסה המפורסמת.'
+        : 'לא הצלחנו לטעון את לוח המובילים.';
+    }
   }
 
   function togglePause() {
     if (state === 'playing') {
       state = 'paused';
-      showOverlay('הפסקה', 'לחצו כדי להמשיך', 'המשך');
+      showScreen('pause');
     } else if (state === 'paused') {
       state = 'playing';
-      overlay.classList.add('hidden');
+      hideOverlay();
     }
   }
 
-  startBtn.addEventListener('click', () => {
-    if (state === 'won') nextLevel();
-    else if (state === 'paused') togglePause();
-    else startGame();
+  const actions = {
+    start: startGame,
+    next: nextLevel,
+    resume: togglePause,
+    menu: goToMenu,
+    leaderboard: showLeaderboard,
+  };
+  overlay.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (btn) actions[btn.dataset.action]();
+  });
+  document.getElementById('nickForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    startGame();
   });
   pauseBtn.addEventListener('click', togglePause);
 
@@ -372,6 +453,7 @@
     fire();
   });
   window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement) return; // typing a nickname
     if (e.code === 'Space') { e.preventDefault(); swap(); }
     if (e.code === 'Enter' || e.code === 'ArrowUp') fire();
     if (e.code === 'ArrowLeft') aim = Math.max(-Math.PI + 0.12, aim - 0.05);
@@ -511,7 +593,9 @@
     requestAnimationFrame(loop);
   }
 
+  nameInput.value = localStorage.getItem('bubbles-nick') || '';
   buildLevel(); // show a board behind the start menu
+  showScreen('menu');
   requestAnimationFrame(loop);
 
   // Expose a tiny hook for automated testing.

@@ -19,10 +19,64 @@
       <canvas id="game" width="480" height="720" aria-label="לוח המשחק"></canvas>
 
       <div id="overlay" class="overlay">
-        <div class="panel">
-          <h1 id="overlayTitle">באבלס</h1>
-          <p id="overlayText">כוונו עם העכבר או האצבע, ולחצו כדי לירות.<br />חברו 3 בועות או יותר באותו צבע כדי לפוצץ אותן!</p>
-          <button id="startBtn" class="btn">התחל משחק</button>
+        <!-- 1. Start menu -->
+        <div id="screen-menu" class="panel screen">
+          <h1>באבלס 🫧</h1>
+          <ul class="howto">
+            <li>🎯 כוונו עם העכבר או האצבע, ולחצו כדי לירות.</li>
+            <li>💥 3 בועות או יותר באותו צבע מתפוצצות.</li>
+            <li>🍂 בועות מנותקות נופלות ונותנות בונוס.</li>
+            <li>⬇️ 5 החטאות ברצף מורידות את התקרה.</li>
+            <li>🔄 רווח או לחיצה על הבועה הבאה מחליפים בועה.</li>
+            <li>🚫 אל תתנו לבועות לחצות את הקו האדום!</li>
+          </ul>
+          <form id="nickForm" class="score-form">
+            <input id="nameInput" type="text" maxlength="16" placeholder="הכינוי שלך" autocomplete="off" required />
+          </form>
+          <p id="nickStatus" class="status">רק הכינוי נשמר. לא נאסף מידע אישי.</p>
+          <div class="buttons">
+            <button class="btn" data-action="start">התחל</button>
+            <button class="btn btn-secondary" data-action="leaderboard">לוח מובילים</button>
+          </div>
+        </div>
+
+        <!-- 3. Pause -->
+        <div id="screen-pause" class="panel screen">
+          <h1>הפסקה</h1>
+          <div class="buttons">
+            <button class="btn" data-action="resume">המשך</button>
+            <button class="btn btn-secondary" data-action="menu">חזרה לתפריט</button>
+          </div>
+        </div>
+
+        <!-- 4. Level complete -->
+        <div id="screen-win" class="panel screen">
+          <h1>ניצחת! 🎉</h1>
+          <p id="winText"></p>
+          <div class="buttons">
+            <button class="btn" data-action="next">לשלב הבא</button>
+          </div>
+        </div>
+
+        <!-- 5. Game over -->
+        <div id="screen-over" class="panel screen">
+          <h1>המשחק נגמר</h1>
+          <p id="overText"></p>
+          <p id="saveStatus" class="status"></p>
+          <div class="buttons">
+            <button class="btn" data-action="start">שחק שוב</button>
+            <button class="btn btn-secondary" data-action="menu">תפריט</button>
+          </div>
+        </div>
+
+        <!-- 6. Leaderboard -->
+        <div id="screen-board" class="panel screen">
+          <h1>לוח מובילים 🏆</h1>
+          <ol id="boardList" class="board-list"></ol>
+          <p id="boardStatus" class="status"></p>
+          <div class="buttons">
+            <button class="btn btn-secondary" data-action="menu">חזרה</button>
+          </div>
         </div>
       </div>
     </div>
@@ -30,6 +84,7 @@
     <p class="hint">רווח / לחיצה על הבועה הבאה = החלפה</p>
   </main>
 
+  <script type="module" src="leaderboard.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
