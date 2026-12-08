@@ -19,10 +19,10 @@ python3 -m http.server 8000 --directory public
 ואז לפתוח את הכתובת שמוצגת בדפדפן.
 
 ## פריסה ל-Firebase Hosting
+הפרויקט מחובר לפרויקט Firebase `bubble-shooter-5c2bd` (מוגדר ב-`.firebaserc`).
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase use --add      # לבחור את פרויקט ה-Firebase
 firebase deploy
 ```
 
