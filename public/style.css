@@ -1,0 +1,110 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: radial-gradient(circle at 50% 0%, #3b2a6b 0%, #171233 60%, #0c0a1d 100%);
+  color: #fff;
+  font-family: "Segoe UI", "Rubik", Arial, sans-serif;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px;
+  gap: 8px;
+}
+
+.hud {
+  width: min(480px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stat {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.stat .label { font-size: 12px; opacity: 0.7; }
+.stat span:last-child { font-size: 20px; font-weight: 700; }
+
+.icon-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.board-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 480 / 720;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #1f1847 0%, #120e2b 100%);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255, 255, 255, 0.06);
+  cursor: crosshair;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 6, 20, 0.6);
+  backdrop-filter: blur(3px);
+}
+.overlay.hidden { display: none; }
+
+.panel {
+  background: #241b52;
+  border-radius: 20px;
+  padding: 28px 24px;
+  max-width: 320px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.panel h1 { font-size: 34px; margin-bottom: 12px; }
+.panel p { line-height: 1.6; opacity: 0.9; margin-bottom: 20px; }
+
+.btn {
+  background: linear-gradient(180deg, #ff7ac8, #e0459d);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 32px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #9c2a6a;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #9c2a6a; }
+
+.hint { font-size: 12px; opacity: 0.55; }

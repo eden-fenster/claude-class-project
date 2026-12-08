@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>באבלס – Bubble Shooter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="hud">
+      <div class="stat"><span class="label">ניקוד</span><span id="score">0</span></div>
+      <div class="stat"><span class="label">שלב</span><span id="level">1</span></div>
+      <div class="stat"><span class="label">שיא</span><span id="best">0</span></div>
+      <button id="pauseBtn" class="icon-btn" aria-label="השהיה">⏸</button>
+    </header>
+
+    <div class="board-wrap">
+      <canvas id="game" width="480" height="720" aria-label="לוח המשחק"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="panel">
+          <h1 id="overlayTitle">באבלס</h1>
+          <p id="overlayText">כוונו עם העכבר או האצבע, ולחצו כדי לירות.<br />חברו 3 בועות או יותר באותו צבע כדי לפוצץ אותן!</p>
+          <button id="startBtn" class="btn">התחל משחק</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint">רווח / לחיצה על הבועה הבאה = החלפה</p>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
